@@ -99,3 +99,22 @@ Con los datos de ejemplo incluidos:
 
 ![alt text](image.png)
 ![alt text](image-1.png)
+
+## Predicciones antes de medir del día 2 Semana 1.
+
+| Función           | Complejidad esperada | Si n × 10 |
+|-------------------|----------------------|-----------|
+| `totalVendido`    | O(n)                 | ×10       |
+| `ventaMayor`     | O(n)                 | ×10       |
+| `totalPorCiudad` | O(n²) en el peor caso | Hasta ×100 |
+| `primeraVenta`   | O(1)                 | ×1        |
+
+## Prueba del archivo medir.js.
+![alt text](image-2.png)
+
+## Comparación entre la función primeraVenta y las demás.
+La función primeraVenta es una función de complejidad O(1), es decir, que en un solo paso se accede a un valor y ese será el único que ocupe espacio en memoria, por el contrario las funciones totalVendido y ventaMayor son funciones de complejidad O(n), es decir que es líneal y en el peor de los casos (al momento de ejecutar fueron todas las funciones) se tiene que pasar por todos los valores y todos ocuparán un espacio en memoria, finalmente totalPorCiudad como función de complejidad O(n^2) es una función mucho más extensa y que toma mucho más tiempo y recursos, debido a que su crecimiento es exponencial la cantidad de memoria se va multiplicando por 2, es decir que si son 10 datos entonces 10x10 = 100 y esa sería la cantidad de espacio que ocupará en memoria, cuan más grande sea la cantidad de datos, mayor espacio ocupará.
+
+## Comparación entre mi predicción y los resultados.
+Realmente mi predicción fue lo que ocurrió, se pudo evidenciar que al momento de ejecutar el código, cada función tuvo su crecimiento en la parte de los ciclos dependiendo de su complejidad, la función totalPorCiudad porque primero se debe hacer la discriminación por ciudad y luego teniendo en cuenta eso, se tiene que hacer las operaciones del total teniendo en cuenta la discriminación hecha.
+
