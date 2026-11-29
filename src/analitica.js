@@ -292,6 +292,25 @@ function mostrarCiudad(ciudad) {
     return ciudades[ciudad.trim().toLowerCase()] || ciudad.trim();
 }
 
+function clientesRecurrentes(ventas) {
+    const recurrentes = [];
+
+    console.time('Medición tiempo con 1000 registros.');
+    for (let i = 0; i < ventas.length; i++) {
+        for (let j = i + 1; j < ventas.length; j++) {
+            if (
+                ventas[i].cliente === ventas[j].cliente &&
+                !recurrentes.includes(ventas[i].cliente)
+            ) {
+                recurrentes.push(ventas[i].cliente);
+            }
+        }
+    }
+
+    console.timeEnd('Medición tiempo con 1000 registros.');
+    return recurrentes;
+}
+
 module.exports = {
     ventasOriginales,
     valorVenta,
@@ -323,4 +342,5 @@ module.exports = {
     ventaMayorI,
     totalPorCiudadI,
     primeraVenta,
+    clientesRecurrentes
 };

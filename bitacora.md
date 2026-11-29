@@ -118,3 +118,37 @@ La función primeraVenta es una función de complejidad O(1), es decir, que en u
 ## Comparación entre mi predicción y los resultados.
 Realmente mi predicción fue lo que ocurrió, se pudo evidenciar que al momento de ejecutar el código, cada función tuvo su crecimiento en la parte de los ciclos dependiendo de su complejidad, la función totalPorCiudad porque primero se debe hacer la discriminación por ciudad y luego teniendo en cuenta eso, se tiene que hacer las operaciones del total teniendo en cuenta la discriminación hecha.
 
+## Micro-reto 6:
+Con 5 ventas debe hacer 10 vueltas y su complejidad es de O(n^2) debido a que son 2 ciclos anidados los que se encuentran en la función, primero debe recorrer las ventas con la variable i, luego se vuelve a recorrer las ventas pero se tiene en cuenta que j tiene que ser i + 1, el algoritmo nunca compara el valor consigo mismo, sino que siempre es con el siguiente elemento.
+
+
+la función medirRecurrentes con 1000 registros se demoró 3.751 ms
+
+con 2000 registros se demoró 11.279 (aproximadamente el triple del tiempo):
+
+Con 4000 registros se demoró 32.138 ms, nuevamente fue casi el triple del tiempo:
+
+Con 8000 registros se demoró 146.706 ms, ahora fue más del cuádruple del tiempo:
+
+Con 16000 registros se demoró 605.324 ms, también fue más del cuádruple del tiempo:
+
+## Medición de rendimiento de `medirRecurrentes()`
+
+| Cantidad de registros | Tiempo de ejecución (ms) | Incremento respecto a la medición anterior |
+|----------------------:|-------------------------:|-------------------------------------------:|
+| 1.000                 | 3.751 ms                 | —                                          |
+| 2.000                 | 11.279 ms                | 3,01 veces                                 |
+| 4.000                 | 32.138 ms                | 2,85 veces                                 |
+| 8.000                 | 146.706 ms               | 4,56 veces                                 |
+| 16.000                | 605.324 ms               | 4,13 veces                                 |
+
+
+Con estos datos cada vez que se duplican los datos el tiempo por lo general también tiende a tener un crecimiento exponencial en comparación al registro anterior, esto está directamente relacionado con la complejidad O(n^2) porque a mayor cantidad de datos, mayor es la cantidad de comparaciones que hace, también se debe tener en cuenta que las pruebas pueden cambiar sus tiempos constantemente debido a la función generarVentas que lo que hace que las ventas generadas sean random, favoreciendo o desfavoreciendo a la otra función en ciertos casos.
+
+Para la función clientesRecurrentes al recibir 100000 posiblemente se demore un poco menos del minuto, algo cercano a los 50 segundos (Se debe tener en cuenta que estoy haciendo las pruebas en mi computador personal que cuenta con mejor hardware que los computadores de Riwi) y para 1 millón de ventas posiblemente si se demore alrededor de 1 hora y 20 minutos, debido a su crecimiento promedio en el tiempo de x3.
+
+recurrentes.include recorre también un arreglo para verificar que el cliente exista, en este caso puede afectar el rendimiento dependiendo de si el cliente existe, cuántos clientes tienen compras repetidas, cuántos elementos termina almacenando la lista recurrentes y cuántas veces se ejecuta la función include().
+
+El reporte se vuelve cada vez más lento porque, a medida que aumenta la cantidad de ventas, el sistema necesita realizar muchas más revisiones para identificar a los clientes que compran repetidamente. Esto hace que procesar grandes cantidades de información tome mucho más tiempo. Por ejemplo, con 16.000 registros el proceso tardó aproximadamente 0,6 segundos, pero al proyectarlo a un millón de registros podría tardar alrededor de 1 h.
+
+Por esta razón, es importante optimizar el proceso para que el reporte pueda manejar grandes volúmenes de información sin afectar la productividad ni retrasar la toma de decisiones.
