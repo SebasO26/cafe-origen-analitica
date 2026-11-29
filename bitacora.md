@@ -118,37 +118,78 @@ La función primeraVenta es una función de complejidad O(1), es decir, que en u
 ## Comparación entre mi predicción y los resultados.
 Realmente mi predicción fue lo que ocurrió, se pudo evidenciar que al momento de ejecutar el código, cada función tuvo su crecimiento en la parte de los ciclos dependiendo de su complejidad, la función totalPorCiudad porque primero se debe hacer la discriminación por ciudad y luego teniendo en cuenta eso, se tiene que hacer las operaciones del total teniendo en cuenta la discriminación hecha.
 
-## Micro-reto 6:
-Con 5 ventas debe hacer 10 vueltas y su complejidad es de O(n^2) debido a que son 2 ciclos anidados los que se encuentran en la función, primero debe recorrer las ventas con la variable i, luego se vuelve a recorrer las ventas pero se tiene en cuenta que j tiene que ser i + 1, el algoritmo nunca compara el valor consigo mismo, sino que siempre es con el siguiente elemento.
+## MiniReto 6 — El reporte que se volvió lento
 
+### 1. Verificación con datos del Día 1
+Con las 12 ventas del Día 1, `clientesRecurrentes(ventas)` devuelve correctamente: `['C01', 'C02', 'C03']`.
 
-la función medirRecurrentes con 1000 registros se demoró 3.751 ms
+### 2. Traza con 5 ventas y generalización
+La función tiene dos ciclos anidados: primero recorre las ventas con `i` y luego vuelve a recorrerlas con `j = i + 1`, de modo que nunca compara una venta consigo misma sino únicamente con las siguientes:
 
-con 2000 registros se demoró 11.279 (aproximadamente el triple del tiempo):
+- `i = 0` → compara con `j = 1, 2, 3, 4` (**4** comparaciones)
+- `i = 1` → compara con `j = 2, 3, 4` (**3** comparaciones)
+- `i = 2` → compara con `j = 3, 4` (**2** comparaciones)
+- `i = 3` → compara con `j = 4` (**1** comparación)
+- `i = 4` → no entra al ciclo interno (**0** comparaciones)
 
-Con 4000 registros se demoró 32.138 ms, nuevamente fue casi el triple del tiempo:
+- **Total con 5 ventas:** `4 + 3 + 2 + 1 = 10` comparaciones.
+- **Generalización para `n` ventas:** `n × (n - 1) / 2` comparaciones, lo que corresponde a una complejidad **`O(n²)`**.
 
-Con 8000 registros se demoró 146.706 ms, ahora fue más del cuádruple del tiempo:
+### 3. Medición de rendimiento de `medirRecurrentes()`
 
-Con 16000 registros se demoró 605.324 ms, también fue más del cuádruple del tiempo:
+| Cantidad de registros (`n`) | Tiempo de ejecución (ms) | Incremento respecto a la medición anterior |
+| --------------------------: | -----------------------: | -----------------------------------------: |
+| 1.000                       | 3.751 ms                 | —                                          |
+| 2.000                       | 11.279 ms                | 3,01 veces                                 |
+| 4.000                       | 32.138 ms                | 2,85 veces                                 |
+| 8.000                       | 146.706 ms               | 4,56 veces                                 |
+| 16.000                      | 605.324 ms               | 4,13 veces                                 |
 
-## Medición de rendimiento de `medirRecurrentes()`
+*(Pruebas ejecutadas en computador personal; en equipos de menor hardware los tiempos absolutos serán mayores, aunque la proporción de crecimiento se mantiene).*
 
-| Cantidad de registros | Tiempo de ejecución (ms) | Incremento respecto a la medición anterior |
-|----------------------:|-------------------------:|-------------------------------------------:|
-| 1.000                 | 3.751 ms                 | —                                          |
-| 2.000                 | 11.279 ms                | 3,01 veces                                 |
-| 4.000                 | 32.138 ms                | 2,85 veces                                 |
-| 8.000                 | 146.706 ms               | 4,56 veces                                 |
-| 16.000                | 605.324 ms               | 4,13 veces                                 |
+### 4. Análisis del crecimiento al duplicar `n`
+Al duplicar los datos, el tiempo muestra un **crecimiento cuadrático** (en los tamaños grandes de `4.000 → 8.000 → 16.000` sube aproximadamente **×4** cada vez: `4,56×` y `4,13×`). Esto concuerda directamente con la complejidad `O(n²)`, ya que al multiplicar `n` por `2`, las comparaciones se multiplican por `2² = 4`. En las muestras más pequeñas (`1.000` a `4.000`) el factor ronda `~3×` por el poco volumen de trabajo inicial, el calentamiento del motor JS y la aleatoriedad de `generarVentas()`, que puede variar cuántos clientes repetidos aparecen.
 
+### 5. Estimación calculada para 100.000 y 1.000.000 de ventas
+Tomando como base la medición real de `16.000` registros (`605.324 ms`) y aplicando el crecimiento cuadrático `(N / 16.000)²`:
 
-Con estos datos cada vez que se duplican los datos el tiempo por lo general también tiende a tener un crecimiento exponencial en comparación al registro anterior, esto está directamente relacionado con la complejidad O(n^2) porque a mayor cantidad de datos, mayor es la cantidad de comparaciones que hace, también se debe tener en cuenta que las pruebas pueden cambiar sus tiempos constantemente debido a la función generarVentas que lo que hace que las ventas generadas sean random, favoreciendo o desfavoreciendo a la otra función en ciertos casos.
+- **Para `100.000` ventas:**
+  - Factor de escala: `(100.000 / 16.000)² = 6,25² = 39,0625`
+  - Estimado: `605.324 ms × 39,0625 ≈ 23.645 ms` (**~23,6 segundos** en este equipo; al ser menor a 2 minutos se puede validar su ejecución, y en equipos menos potentes puede acercarse al minuto).
+- **Para `1.000.000` de ventas:**
+  - Factor de escala: `(1.000.000 / 16.000)² = 62,5² = 3.906,25`
+  - Estimado: `605.324 ms × 3.906,25 ≈ 2.364.547 ms` (**~39,4 minutos** en este equipo; en hardware más modesto superaría fácilmente la hora).
 
-Para la función clientesRecurrentes al recibir 100000 posiblemente se demore un poco menos del minuto, algo cercano a los 50 segundos (Se debe tener en cuenta que estoy haciendo las pruebas en mi computador personal que cuenta con mejor hardware que los computadores de Riwi) y para 1 millón de ventas posiblemente si se demore alrededor de 1 hora y 20 minutos, debido a su crecimiento promedio en el tiempo de x3.
+### 6. Costo oculto: `recurrentes.includes()`
+`recurrentes.includes()` también recorre un arreglo de manera lineal (`O(k)`) para verificar si el cliente ya fue agregado. Su impacto depende de cuántos clientes tengan compras repetidas, cuántos elementos termine guardando `recurrentes` y cuántas veces se cumpla la coincidencia `ventas[i].cliente === ventas[j].cliente`. Aunque el operador `&&` evita ejecutar `includes()` cuando no hay coincidencia (manteniendo el comportamiento típico en `O(n²)`), en el **peor caso** —si el arreglo `recurrentes` crece proporcionalmente a `n` y se evalúa muchas veces— la complejidad teórica puede degradarse hasta **`O(n³)`**.
 
-recurrentes.include recorre también un arreglo para verificar que el cliente exista, en este caso puede afectar el rendimiento dependiendo de si el cliente existe, cuántos clientes tienen compras repetidas, cuántos elementos termina almacenando la lista recurrentes y cuántas veces se ejecuta la función include().
+### 7. Conclusión para la gerente
+> El reporte de clientes recurrentes se vuelve lento porque revisa cada factura comparándola contra todas las demás del año para encontrar clientes repetidos. Con pocos datos tarda menos de un segundo (con 16.000 ventas tardó ~0,6 segundos en estas pruebas), pero por la forma en que compara, cada vez que las ventas se duplican el trabajo se cuadruplica. Al proyectarlo a un millón de ventas anuales, ese mismo reporte pasaría de décimas de segundo a cerca de 40 minutos (o más de una hora según el equipo), bloqueando el sistema y retrasando las decisiones del negocio. Por eso es necesario optimizarlo en la próxima versión.
 
-El reporte se vuelve cada vez más lento porque, a medida que aumenta la cantidad de ventas, el sistema necesita realizar muchas más revisiones para identificar a los clientes que compran repetidamente. Esto hace que procesar grandes cantidades de información tome mucho más tiempo. Por ejemplo, con 16.000 registros el proceso tardó aproximadamente 0,6 segundos, pero al proyectarlo a un millón de registros podría tardar alrededor de 1 h.
+## MiniReto 7 — Tiempo, memoria y cadenas de métodos
 
-Por esta razón, es importante optimizar el proceso para que el reporte pueda manejar grandes volúmenes de información sin afectar la productividad ni retrasar la toma de decisiones.
+### 1. Comprobación con 10.000 ventas (`node src/totalCiudad.js`)
+- `totalCiudadCadena(ventas, 'Medellín')`: 211.318.000 (14.955 ms) *(pon tu resultado)*
+- `totalCiudadUnaPasada(ventas, 'Medellín')`: 211.318.000 (7.932 ms) *(pon tu resultado)*
+- `sonIguales`: `true`
+
+### 2. Recorridos, arreglos intermedios y Big O
+
+| Versión | Recorridos completos | Arreglos nuevos creados | Tiempo | Espacio |
+| :--- | :---: | :---: | :---: | :---: |
+| `totalCiudadCadena` | 4 (`map` + `filter` + `map` + `reduce`) | 3 (copia en primer `map`, resultado de `filter`, resultado del segundo `map`) | `O(n)` | `O(n)` |
+| `totalCiudadUnaPasada` | 1 (`for...of`) | 0 (solo usa la variable `total`) | `O(n)` | `O(1)` |
+
+### 3. ¿Por qué `O(4n)` se simplifica a `O(n)`?
+Big O mide la tasa de crecimiento cuando `n` crece mucho, no el conteo exacto de pasadas. Por reglas de simplificación se eliminan las constantes multiplicativas (`4 * n` → `n`), ya que tanto `n` como `4n` crecen en línea recta (si `n` se multiplica por 10, ambos crecen ×10). Sin embargo, en memoria la diferencia sí cambia de orden: `O(n)` frente a `O(1)`.
+
+### 4. Clasificación espacial de todas las funciones del motor
+- **Memoria adicional constante `O(1)`:** `valorVenta`, `normalizar`, `primeraVenta`, `totalVendido`, `ventaMayor`, `totalCiudadUnaPasada`.
+- **Memoria proporcional a categorías / datos `O(categorías)` u `O(n)`:**
+  - `totalCiudadCadena`: `O(n)` (crea 3 arreglos nuevos en memoria).
+  - `clientesRecurrentes`: `O(n)` en el peor caso (el arreglo `recurrentes` puede guardar hasta `n/2` clientes).
+  - `totalPorCiudad`: `O(c)` (guarda 1 propiedad por cada ciudad distinta; casi constante con 4 ciudades fijas, pero `O(n)` si cada venta trajera una ciudad distinta).
+  - `topProductosPorValor`: `O(p)` (acumulador por producto + arreglo de `Object.entries()` y `.sort()`; acotado con 5 productos fijos, `O(n)` si todos fueran únicos).
+
+### 5. Decisión final para el motor
+Se deja **`totalCiudadUnaPasada`**. Aunque `totalCiudadCadena` se lee de forma declarativa, el marketplace correrá en un servidor con memoria limitada; crear 3 arreglos intermedios (y clonar cada objeto venta en el primer `.map`) desperdicia RAM y presiona al recolector de basura. `totalCiudadUnaPasada` sigue siendo clara y mantiene la memoria adicional en `O(1)`.

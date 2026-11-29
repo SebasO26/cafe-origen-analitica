@@ -1,5 +1,13 @@
 const ventasOriginales = require("./datos");
 
+function normalizar(texto) {
+    return String(texto)
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+}
+
 function valorVenta(venta) {
     return venta.cantidad * venta.precio;
 }
@@ -312,6 +320,7 @@ function clientesRecurrentes(ventas) {
 }
 
 module.exports = {
+    normalizar,
     ventasOriginales,
     valorVenta,
 
