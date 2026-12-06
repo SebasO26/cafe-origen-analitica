@@ -193,3 +193,41 @@ Big O mide la tasa de crecimiento cuando `n` crece mucho, no el conteo exacto de
 
 ### 5. Decisión final para el motor
 Se deja **`totalCiudadUnaPasada`**. Aunque `totalCiudadCadena` se lee de forma declarativa, el marketplace correrá en un servidor con memoria limitada; crear 3 arreglos intermedios (y clonar cada objeto venta en el primer `.map`) desperdicia RAM y presiona al recolector de basura. `totalCiudadUnaPasada` sigue siendo clara y mantiene la memoria adicional en `O(1)`.
+
+## MiniReto 9 — Clientes recurrentes en tiempo lineal
+
+### 1. Método de resolución (6 pasos)
+
+1. **Entender:**
+   - **Entrada:** un arreglo `ventas` donde cada objeto tiene la propiedad `cliente`.
+   - **Salida:** un arreglo con los identificadores de los clientes que aparecen más de una vez, sin repetirlos.
+   - **Restricciones:** debe procesar `100.000` ventas en menos de 1 segundo.
+2. **Ejemplos y casos borde:**
+   - Datos del Día 1 (12 ventas): `C01`, `C02` y `C03` compraron más de una vez → `['C01', 'C02', 'C03']`.
+   - Arreglo vacío `[]` → devuelve `[]`.
+   - Ningún cliente repetido → devuelve `[]`.
+   - Un cliente con 3 o más compras (como `C01`) → aparece una sola vez en el resultado.
+3. **Fuerza bruta:**
+   - La versión original (`clientesRecurrentes` en `src/analitica.js`) compara cada venta con todas las siguientes usando dos ciclos anidados y luego revisa `recurrentes.includes()`.
+   - Complejidad: **`O(n²)`** en tiempo. El trabajo repetido es volver a recorrer todo el arreglo por cada venta para preguntar si ese cliente ya apareció.
+4. **Optimizar:**
+   - En lugar de volver a buscar en todo el arreglo, se anota cada cliente que ya pasó en un `Set` (o en un `Map` que cuente sus compras). Preguntar si un cliente ya está en un `Set` o `Map` toma tiempo constante **`O(1)`** en promedio, así que todo se resuelve en un solo recorrido **`O(n)`**.
+5. **Implementar:**
+   - En `src/optimizadas.js` se crearon `clientesRecurrentesSet(ventas)` (con dos `Set`: `vistos` y `recurrentes`), `comprasPorCliente(ventas)` (con un `Map` que cuenta las compras por cliente) y `clientesRecurrentesMap(ventas)` (filtra quienes tienen más de 1 compra).
+6. **Probar:**
+   - Se compararon las tres versiones (original, `Set` y `Map`) ordenando los resultados antes de compararlos, ya que el orden en que aparece cada cliente cambia según el momento en que se detecta repetido (la original lo agrega al encontrar su primera pareja y el `Set` al ver su segunda compra).
+   - **Día 1:** todas devolvieron `['C01', 'C02', 'C03']`.
+   - **5.000 ventas generadas:** las tres devolvieron exactamente los mismos `1.336` clientes recurrentes.
+
+### 2. Tabla comparativa de tiempos
+
+| Cantidad de ventas (`n`) | Original `O(n²)` | Con `Set` `O(n)` | Con `Map` `O(n)` |
+| ---: | ---: | ---: | ---: |
+| 1.000 | 3,08 ms | 0,17 ms | 0,16 ms |
+| 10.000 | 225,43 ms | 1,60 ms | 0,85 ms |
+| 100.000 | Omitida (~22 s – 1 min estimado) | 19,11 ms | 5,21 ms |
+
+Mientras la versión original crece de forma cuadrática (de `1.000` a `10.000` sube más de 70 veces), las versiones con `Set` y `Map` crecen de manera lineal y procesan `100.000` ventas en menos de 20 milisegundos, cumpliendo con creces el límite de menos de 1 segundo del marketplace.
+
+### 3. Intercambio entre tiempo y memoria
+Para bajar el tiempo de **`O(n²)`** a **`O(n)`**, la nueva solución usa más memoria: **`O(n)`** en espacio adicional, porque el `Set` (o el `Map`) guarda hasta un registro por cada cliente distinto que aparece en las ventas. Es un intercambio muy conveniente en este caso: guardar esa lista ocupa pocos megabytes en memoria, mientras que ahorra decenas de segundos o minutos de ejecución.
