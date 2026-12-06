@@ -1,4 +1,5 @@
 // Funciones optimizadas del motor de analítica Café Origen
+const { mostrarCiudad } = require("./analitica");
 
 // --- MiniReto 9: Clientes recurrentes en tiempo lineal ---
 
@@ -40,10 +41,84 @@ function clientesRecurrentesMap(ventas) {
     return recurrentes;
 }
 
+// --- MiniReto 10: Combos de regalo y frecuencias ---
+
+function comboRegaloBruta(catalogo, valor) {
+    for (let i = 0; i < catalogo.length; i++) {
+        for (let j = i + 1; j < catalogo.length; j++) {
+            if (catalogo[i].precio + catalogo[j].precio === valor) {
+                return [catalogo[i], catalogo[j]];
+            }
+        }
+    }
+    return null;
+}
+
+function comboRegalo(catalogo, valor) {
+    const vistos = new Map();
+
+    for (const p of catalogo) {
+        const falta = valor - p.precio;
+        if (vistos.has(falta)) {
+            return [vistos.get(falta), p];
+        }
+        vistos.set(p.precio, p);
+    }
+
+    return null;
+}
+
+function productoEstrellaPorCiudad(ventas) {
+    const conteoPorCiudad = new Map();
+
+    for (const venta of ventas) {
+        const ciudad = mostrarCiudad(venta.ciudad);
+        if (!conteoPorCiudad.has(ciudad)) {
+            conteoPorCiudad.set(ciudad, new Map());
+        }
+        const productos = conteoPorCiudad.get(ciudad);
+        productos.set(venta.producto, (productos.get(venta.producto) || 0) + 1);
+    }
+
+    const resultado = {};
+    // Regla de desempate: gana el producto que apareció primero (uso de > estricto)
+    for (const [ciudad, productos] of conteoPorCiudad) {
+        let estrella = null;
+        let maxApariciones = 0;
+
+        for (const [producto, apariciones] of productos) {
+            if (apariciones > maxApariciones) {
+                maxApariciones = apariciones;
+                estrella = producto;
+            }
+        }
+
+        resultado[ciudad] = estrella;
+    }
+
+    return resultado;
+}
+
+function primerClienteUnico(ventas) {
+    const compras = comprasPorCliente(ventas);
+
+    for (const venta of ventas) {
+        if (compras.get(venta.cliente) === 1) {
+            return venta.cliente;
+        }
+    }
+
+    return null;
+}
+
 module.exports = {
     clientesRecurrentesSet,
     comprasPorCliente,
-    clientesRecurrentesMap
+    clientesRecurrentesMap,
+    comboRegaloBruta,
+    comboRegalo,
+    productoEstrellaPorCiudad,
+    primerClienteUnico
 };
 
 if (require.main === module) {
@@ -92,4 +167,27 @@ if (require.main === module) {
         clientesRecurrentesMap(ventas);
         console.timeEnd("Map");
     }
+
+    // --- Pruebas MiniReto 10 ---
+    const catalogo = require("./catalogo");
+    console.log("\n=== Pruebas MiniReto 10 ===");
+
+    for (const valor of [87000, 61000, 84000, 50000]) {
+        const resBruta = comboRegaloBruta(catalogo, valor);
+        const resMap = comboRegalo(catalogo, valor);
+        assert.deepStrictEqual(resBruta, resMap);
+        console.log(
+            `Combo $${valor.toLocaleString("es-CO")}:`,
+            resMap ? resMap.map((p) => p.producto).join(" + ") : "null (sin combinación)"
+        );
+    }
+
+    const estrellas = productoEstrellaPorCiudad(ventasDia1);
+    console.log("Producto estrella por ciudad (Día 1):", estrellas);
+    assert.deepStrictEqual(productoEstrellaPorCiudad([]), {});
+
+    const unico = primerClienteUnico(ventasDia1);
+    assert.equal(unico, "C04");
+    assert.equal(primerClienteUnico([]), null);
+    console.log("Primer cliente único (Día 1):", unico);
 }

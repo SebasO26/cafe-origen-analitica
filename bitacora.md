@@ -231,3 +231,38 @@ Mientras la versión original crece de forma cuadrática (de `1.000` a `10.000` 
 
 ### 3. Intercambio entre tiempo y memoria
 Para bajar el tiempo de **`O(n²)`** a **`O(n)`**, la nueva solución usa más memoria: **`O(n)`** en espacio adicional, porque el `Set` (o el `Map`) guarda hasta un registro por cada cliente distinto que aparece en las ventas. Es un intercambio muy conveniente en este caso: guardar esa lista ocupa pocos megabytes en memoria, mientras que ahorra decenas de segundos o minutos de ejecución.
+
+## MiniReto 10 — Combos de regalo y frecuencias
+
+### 1. Catálogo y `comboRegalo` (fuerza bruta vs. `Map`)
+Se creó `src/catalogo.js` con los 8 productos del catálogo y sus precios.
+
+- **Fuerza bruta (`comboRegaloBruta`):** compara todos los pares posibles con dos ciclos anidados (`i` y `j = i + 1`). Su complejidad es **`O(n²)`** en tiempo y `O(1)` en memoria.
+- **Versión optimizada (`comboRegalo` con `Map`):** recorre el catálogo **una sola vez**. Para cada producto calcula cuánto falta (`falta = valor - precio`), pregunta si ese precio ya está en `vistos` y **solo después** guarda el producto actual. Preguntar antes de guardar evita que un producto se empareje consigo mismo (por ejemplo, con `$84.000`, `Origen Huila 500 g` de `$42.000` no se repite dos veces y devuelve `null`).
+
+**Traza de `comboRegalo(catalogo, 87000)`:**
+
+| Paso | Producto | Precio | `falta = 87.000 - precio` | ¿Está en `vistos`? | Acción |
+| :---: | :--- | ---: | ---: | :---: | :--- |
+| 1 | Origen Nariño 250 g | 26.000 | 61.000 | No | Guardar `26.000` |
+| 2 | Origen Huila 500 g | 42.000 | 45.000 | No | Guardar `42.000` |
+| 3 | Origen Sierra 500 g | 45.000 | 42.000 | **Sí** (`Origen Huila 500 g`) | Devuelve `[Origen Huila 500 g, Origen Sierra 500 g]` |
+
+**Pruebas realizadas (ambas versiones coinciden):**
+- `$87.000` → `Origen Huila 500 g` + `Origen Sierra 500 g`
+- `$61.000` → `Origen Nariño 250 g` + `Taza de cerámica` (`26.000 + 35.000`)
+- `$84.000` → `null` (evita emparejar el mismo producto dos veces)
+- `$50.000` → `null` (sin combinación posible)
+
+### 2. Frecuencias: `productoEstrellaPorCiudad` y `primerClienteUnico`
+- **`productoEstrellaPorCiudad(ventas)`:** normaliza la ciudad (para juntar `Medellín` y `medellín`) y lleva un `Map` de frecuencias por ciudad.
+  - **Regla de desempate:** en caso de empate (como en Cali con los datos del Día 1), **gana el producto que apareció primero** en las ventas (al comparar con `>` estricto).
+  - **Resultado Día 1:** Medellín → `Origen Huila 500 g`, Bogotá → `Origen Nariño 250 g`, Cali → `Prensa francesa`, Pereira → `Origen Huila 500 g`. Con arreglo vacío `[]` devuelve `{}`.
+- **`primerClienteUnico(ventas)`:** hace dos recorridos: el primero cuenta compras por cliente usando `comprasPorCliente(ventas)` (`Map`), y el segundo recorre las ventas en orden para devolver el primer cliente con conteo igual a `1`.
+  - **Resultado Día 1:** `C04` (y `null` si no hay ventas o todos son recurrentes).
+
+### 3. Complejidad de las tres funciones
+- **`comboRegalo`:** **`O(n)`** en tiempo (recorre el catálogo una sola vez y cada consulta/inserción en el `Map` es `O(1)` promedio) y **`O(n)`** en memoria.
+- **`productoEstrellaPorCiudad`:** **`O(n)`** en tiempo (recorre todas las ventas una vez para contar y luego recorre los productos distintos de cada ciudad, que nunca superan `n`) y **`O(n)`** en memoria en el peor caso.
+- **`primerClienteUnico`:** **`O(n)`** en tiempo (dos recorridos lineales secuenciales: `O(n + n)` → `O(n)`) y **`O(n)`** en memoria por el `Map` de conteos.
+
