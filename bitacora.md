@@ -315,4 +315,36 @@ Primero se ordena una copia del catálogo por precio de menor a mayor:
 - **`mejorSemana` (ventana deslizante):** **`O(n)`** en tiempo (cada día entra a la ventana una vez y sale una vez) y **`O(1)`** en memoria.
 - **`parMasCercano`:** **`O(n log n)`** en tiempo total por el ordenamiento inicial `.sort()` (el recorrido de los dos punteros solos es **`O(n)`**), y **`O(n)`** en memoria por la copia ordenada del catálogo.
 
+## MiniReto 12 — Analítica Café Origen v1.0: lanzamiento
+
+### 1. Integración y pruebas del reporte v1.0
+Se actualizó `src/reporte.js` para integrar todas las funciones optimizadas (`clientesRecurrentesSet`, `productoEstrellaPorCiudad`, `comboRegalo`, `parMasCercano`, `primerClienteUnico` y `mejorSemana`), además de recibir el parámetro opcional `n` mediante `process.argv[2]` (`node src/reporte.js` usa los datos reales del Día 1 y `node src/reporte.js 100000` genera 100.000 ventas). Ninguna función del reporte final es `O(n²)`.
+
+### 2. Comparación real v0.1 vs. v1.0
+
+| Versión | 10.000 ventas | 100.000 ventas |
+| :--- | ---: | ---: |
+| **v0.1** (con `clientesRecurrentes` original) | 308,73 ms | ~24–30 s *(hasta ~1 min según equipo)* |
+| **v1.0** (reporte completo optimizado) | 14,72 ms | **97,22 ms** (< 0,1 s) |
+
+Con `100.000` ventas el reporte completo termina en **~97 ms**, muy por debajo del límite de 5 segundos pedido por el marketplace.
+
+### 3. Resumen de cierre — Los 12 MiniRetos de la semana
+
+| MiniReto | Qué se construyó | Estrategia aplicada |
+| :---: | :--- | :--- |
+| 1 | Repositorio y `src/datos.js` | Detección de casos borde (cantidad 0, ciudades sin normalizar, clientes repetidos). |
+| 2 | Indicadores básicos con ciclos | Recorridos lineales `O(n)` y protección contra arreglos vacíos (evitar `NaN`). |
+| 3 | Agrupaciones y top 3 con métodos | `filter`, `reduce`, `sort` y verificación automática en `src/verificar.js`. |
+| 4 | Primer reporte por consola (`v0.1`) | Integración inicial y depuración (`reduce` con valor inicial y ciudades normalizadas). |
+| 5 | Generador de datos y conteo de operaciones | Medición empírica de `O(1)` vs `O(n)` en `src/generador.js` y `src/medir.js`. |
+| 6 | Diagnóstico de `clientesRecurrentes` | Traza y medición del cuello de botella `O(n²)` y costo oculto de `includes()`. |
+| 7 | `totalCiudadCadena` vs. `totalCiudadUnaPasada` | Reducción de memoria de `O(n)` a `O(1)` eliminando 3 arreglos intermedios. |
+| 8 | Informe `rendimiento.md` (`v0.2`) | Tabla de complejidades, proyección a 1.000.000 ventas y plan de optimización. |
+| 9 | `clientesRecurrentesSet` y `comprasPorCliente` | Tabla hash (`Set`/`Map`): cambiar memoria `O(n)` por tiempo `O(n)` en lugar de `O(n²)`. |
+| 10 | `src/catalogo.js`, combos y frecuencias | Patrón de complemento (`Map`) y conteo de frecuencias en `O(n)`. |
+| 11 | `mejorSemana` y `parMasCercano` | Ventana deslizante `O(n)` y dos punteros sobre arreglo ordenado `O(n log n)`. |
+| 12 | Lanzamiento **Café Origen v1.0** | Integración final en `src/reporte.js`, comparativa `v0.1` vs `v1.0`, `README.md` y prueba en clon limpio. |
+
+
 

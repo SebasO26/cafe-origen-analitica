@@ -1,57 +1,59 @@
-# Café Origen Analytica
+# Café Origen Analytica v1.0
 
-Versión 0.1 de un motor sencillo de analítica de ventas hecho en JavaScript.
-El proyecto calcula resúmenes de ventas, agrupa datos por ciudad y producto,
-y obtiene un ranking de los productos con más ingresos.
+Motor de analítica de ventas en JavaScript (Node.js) para **Café Origen**. Calcula indicadores clave, agrupa ventas por ciudad y producto, detecta clientes recurrentes y responde preguntas comerciales en menos de un segundo incluso con `100.000` ventas.
 
-## Estructura
+## Requisitos
 
-```
-.
-├── src/
-│   ├── datos.js
-│   ├── analitica.js
-│   ├── explorar.js
-│   ├── verificar.js
-│   └── armaReporte.js
-├── bitacora.md
-└── readme.md
-```
+- Node.js (v18 o superior)
+- Una terminal
 
-Requisitos
-Node.js
-Una terminal
-Cómo ejecutar
+## Cómo ejecutar
+
 Desde la raíz del proyecto:
 
-node src/explorar.js
+```bash
+# Reporte completo v1.0 con los datos reales del Día 1
+node src/reporte.js
+
+# Reporte completo v1.0 con 100.000 ventas generadas
+node src/reporte.js 100000
+
+# Verificaciones de consistencia (ciclos vs. métodos y casos borde)
 node src/verificar.js
-node src/armaReporte.js
-Qué calcula
-Total vendido.
-Total de unidades.
-Registro de la venta más grande.
-Ticket promedio de las ventas con cantidad mayor que cero.
-Ingresos agrupados por ciudad.
-Unidades agrupadas por producto.
-Los tres productos con más ingresos.
-El análisis tiene una versión con ciclos y otra con métodos de arreglos. verificar.js compara sus resultados.
 
-Casos de datos contemplados
-Clientes que aparecen en más de una venta.
-Cantidad igual a cero.
-Ciudades con diferencias de mayúsculas o espacios.
-Arreglo vacío.
-Día seleccionado sin ventas.
-Ejemplo con los datos de muestra
-Para 2025-05-01, los valores principales son:
+# Pruebas y mediciones de las funciones optimizadas (MiniRetos 9, 10 y 11)
+node src/optimizadas.js
+```
 
-Ventas registradas: 12.
-Total vendido: 985.000 COP.
-Unidades: 24.
-Ticket promedio aproximado: 89.545 COP.
-Venta más grande: Geisha, 168.000 COP.
-Para 2025-05-02, no hay ventas. El reporte muestra ceros y mensajes de “no hay ventas”; no genera NaN.
+## Preguntas que responde el motor
 
-Datos
-src/datos.js contiene datos de muestra porque la grabación explica los problemas de la tabla pero no incluye todos sus registros. Para la entrega, reemplazar esos datos con la tabla proporcionada por el curso, conservando los errores originales para que el programa pueda analizarlos.
+1. **Resumen general:** total vendido, unidades vendidas, ticket promedio (sin contar ventas con cantidad 0) y la venta más grande.
+2. **Ventas por ciudad:** cuánto se vendió en cada ciudad, unificando diferencias de mayúsculas y espacios.
+3. **Top 3 productos por valor:** cuáles son los tres productos que más dinero generan.
+4. **Clientes recurrentes:** qué clientes compraron más de una vez (en tiempo lineal con `Set`/`Map`).
+5. **Producto estrella por ciudad:** qué producto aparece más veces en cada ciudad (en empate gana el que apareció primero).
+6. **Combos y promociones:**
+   - Dos productos distintos del catálogo que sumen exactamente una tarjeta regalo de `$87.000`.
+   - Dos productos corporativos cuya suma sea la más cercana posible a `$100.000` sin pasarse.
+   - El primer cliente que compró una sola vez para enviarle un cupón de regreso.
+7. **Mejor semana de septiembre:** los 7 días seguidos con mayores ventas usando ventana deslizante.
+
+## Estructura del proyecto
+
+```text
+cafe-origen-analitica/
+├── src/
+│   ├── datos.js         # Datos reales del Día 1 (12 ventas con casos borde)
+│   ├── catalogo.js      # Catálogo de productos y precios de Café Origen
+│   ├── analitica.js     # Funciones base (ciclos, métodos y mediciones)
+│   ├── generador.js     # Generador de n ventas de prueba
+│   ├── optimizadas.js   # Funciones optimizadas (Set, Map, ventana deslizante, dos punteros)
+│   ├── reporte.js       # Reporte final v1.0 por consola (acepta n por parámetro)
+│   ├── totalCiudad.js   # Comparativa cadena de métodos vs. una pasada
+│   ├── medir.js         # Script de medición de operaciones y tiempos
+│   ├── explorar.js      # Exploración inicial de los datos
+│   └── verificar.js     # Pruebas automáticas de consistencia
+├── rendimiento.md       # Complejidades, proyecciones y comparación v0.1 vs. v1.0
+├── bitacora.md          # Bitácora completa de los 12 MiniRetos de la semana
+└── README.md            # Documentación del producto
+```
