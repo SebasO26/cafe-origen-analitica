@@ -266,3 +266,53 @@ Se creó `src/catalogo.js` con los 8 productos del catálogo y sus precios.
 - **`productoEstrellaPorCiudad`:** **`O(n)`** en tiempo (recorre todas las ventas una vez para contar y luego recorre los productos distintos de cada ciudad, que nunca superan `n`) y **`O(n)`** en memoria en el peor caso.
 - **`primerClienteUnico`:** **`O(n)`** en tiempo (dos recorridos lineales secuenciales: `O(n + n)` → `O(n)`) y **`O(n)`** en memoria por el `Map` de conteos.
 
+## MiniReto 11 — La mejor racha y el presupuesto exacto
+
+### 1. Mejor semana: fuerza bruta vs. ventana deslizante
+- **Fuerza bruta (`mejorSemanaBruta`):** para cada día de inicio suma desde cero los `k` días siguientes. Complejidad **`O(n · k)`** en tiempo y `O(1)` en memoria.
+- **Ventana deslizante (`mejorSemana`):** suma los primeros `k` días una sola vez y en cada paso suma el día que entra y resta el día que sale. Si `k <= 0` o `k > dias.length`, devuelve `null`.
+
+**Tres primeras posiciones de la ventana en septiembre (`k = 7`, en miles de pesos):**
+
+```text
+Posición 1 (días 1 al 7): [320, 410, 280, 390, 510, 620, 700] -> Total = 3.230
+Posición 2 (días 2 al 8): [410, 280, 390, 510, 620, 700, 300] -> 3.230 + 300 - 320 = 3.210
+Posición 3 (días 3 al 9): [280, 390, 510, 620, 700, 300, 290] -> 3.210 + 290 - 410 = 3.090
+```
+
+- **Mejor semana de septiembre:** inicia en el **día 24** (del 24 al 30 de septiembre) con un total de **`3.670` miles (`$3.670.000`)**. Ambas versiones coinciden.
+
+**Comparación con 100.000 días al azar (ambas coinciden):**
+
+| Tamaño de ventana (`k`) | Fuerza bruta `O(n · k)` | Ventana deslizante `O(n)` |
+| ---: | ---: | ---: |
+| `k = 7` | 4,82 ms | 0,83 ms |
+| `k = 365` | 27,68 ms | 0,15 ms |
+
+### 2. Presupuesto exacto con dos punteros (`parMasCercano`)
+Primero se ordena una copia del catálogo por precio de menor a mayor:
+`Filtros (18.000), Nariño (26.000), Taza (35.000), Huila 500g (42.000), Sierra (45.000), Huila 1kg (79.000), Prensa (95.000), Molino (120.000)`.
+
+**Traza de los punteros para presupuesto `$100.000`:**
+
+| Izquierdo (`izq`) | Derecho (`der`) | Suma | Decisión y por qué se mueve |
+| :--- | :--- | ---: | :--- |
+| Filtros (18.000) | Molino (120.000) | 138.000 | Se pasa de 100.000 → **baja `der`** para reducir la suma. |
+| Filtros (18.000) | Prensa (95.000) | 113.000 | Se pasa de 100.000 → **baja `der`** para reducir la suma. |
+| Filtros (18.000) | Huila 1 kg (79.000) | 97.000 | Cabe y es el mejor hasta ahora → se guarda y **sube `izq`** para buscar una suma aún más cercana. |
+| Nariño (26.000) | Huila 1 kg (79.000) | 105.000 | Se pasa de 100.000 → **baja `der`**. |
+| Nariño (26.000) | Sierra (45.000) | 71.000 | Cabe pero no mejora 97.000 → **sube `izq`**. |
+| Taza (35.000) | Sierra (45.000) | 80.000 | Cabe pero no mejora 97.000 → **sube `izq`**. |
+| Huila 500 g (42.000) | Sierra (45.000) | 87.000 | Cabe pero no mejora 97.000 → **sube `izq`** y los punteros se encuentran (fin). |
+
+**Pruebas realizadas:**
+- `$100.000` → `Filtros de papel x100` + `Origen Huila 1 kg` = **`$97.000`**
+- `$140.000` → `Origen Sierra 500 g` + `Prensa francesa` = **`$140.000`**
+- `$40.000` → **`null`** (los dos productos más económicos suman `$44.000`, superan el presupuesto).
+
+### 3. Complejidad de las funciones
+- **`mejorSemanaBruta`:** **`O(n · k)`** en tiempo (por cada una de las `n - k + 1` posiciones suma `k` elementos) y `O(1)` en memoria.
+- **`mejorSemana` (ventana deslizante):** **`O(n)`** en tiempo (cada día entra a la ventana una vez y sale una vez) y **`O(1)`** en memoria.
+- **`parMasCercano`:** **`O(n log n)`** en tiempo total por el ordenamiento inicial `.sort()` (el recorrido de los dos punteros solos es **`O(n)`**), y **`O(n)`** en memoria por la copia ordenada del catálogo.
+
+

@@ -111,6 +111,82 @@ function primerClienteUnico(ventas) {
     return null;
 }
 
+// --- MiniReto 11: La mejor racha y el presupuesto exacto ---
+
+const ventasDiarias = [
+    320, 410, 280, 390, 510, 620, 700, 300, 290, 450,
+    480, 530, 610, 680, 350, 330, 420, 470, 560, 640,
+    710, 380, 360, 440, 500, 590, 650, 720, 400, 370
+];
+
+function mejorSemanaBruta(dias, k) {
+    if (k <= 0 || k > dias.length) return null;
+
+    let mejorTotal = -Infinity;
+    let mejorInicio = 0;
+
+    for (let i = 0; i <= dias.length - k; i++) {
+        let suma = 0;
+        for (let j = 0; j < k; j++) {
+            suma += dias[i + j];
+        }
+        if (suma > mejorTotal) {
+            mejorTotal = suma;
+            mejorInicio = i;
+        }
+    }
+
+    return { inicio: mejorInicio, total: mejorTotal };
+}
+
+function mejorSemana(dias, k) {
+    if (k <= 0 || k > dias.length) return null;
+
+    let sumaVentana = 0;
+    for (let i = 0; i < k; i++) {
+        sumaVentana += dias[i];
+    }
+
+    let mejorTotal = sumaVentana;
+    let mejorInicio = 0;
+
+    for (let i = k; i < dias.length; i++) {
+        sumaVentana += dias[i] - dias[i - k];
+        if (sumaVentana > mejorTotal) {
+            mejorTotal = sumaVentana;
+            mejorInicio = i - k + 1;
+        }
+    }
+
+    return { inicio: mejorInicio, total: mejorTotal };
+}
+
+function parMasCercano(precios, presupuesto) {
+    if (precios.length < 2) return null;
+
+    const ordenados = [...precios].sort((a, b) => a.precio - b.precio);
+    let izq = 0;
+    let der = ordenados.length - 1;
+    let mejorPar = null;
+    let mejorSuma = -1;
+
+    while (izq < der) {
+        const suma = ordenados[izq].precio + ordenados[der].precio;
+
+        if (suma > presupuesto) {
+            der--;
+        } else {
+            if (suma > mejorSuma) {
+                mejorSuma = suma;
+                mejorPar = [ordenados[izq], ordenados[der]];
+            }
+            izq++;
+        }
+    }
+
+    return mejorPar;
+}
+
 module.exports = {
     clientesRecurrentesSet,
     comprasPorCliente,
@@ -118,7 +194,11 @@ module.exports = {
     comboRegaloBruta,
     comboRegalo,
     productoEstrellaPorCiudad,
-    primerClienteUnico
+    primerClienteUnico,
+    ventasDiarias,
+    mejorSemanaBruta,
+    mejorSemana,
+    parMasCercano
 };
 
 if (require.main === module) {
@@ -190,4 +270,44 @@ if (require.main === module) {
     assert.equal(unico, "C04");
     assert.equal(primerClienteUnico([]), null);
     console.log("Primer cliente único (Día 1):", unico);
+
+    // --- Pruebas MiniReto 11 ---
+    console.log("\n=== Pruebas MiniReto 11 ===");
+
+    const sepBruta = mejorSemanaBruta(ventasDiarias, 7);
+    const sepVentana = mejorSemana(ventasDiarias, 7);
+    assert.deepStrictEqual(sepBruta, sepVentana);
+    assert.equal(mejorSemana(ventasDiarias, 40), null);
+    console.log(
+        `Mejor semana de septiembre: días ${sepVentana.inicio + 1} al ${sepVentana.inicio + 7} (total: ${sepVentana.total} miles = $${(sepVentana.total * 1000).toLocaleString("es-CO")})`
+    );
+
+    // 100.000 días al azar (k = 7 y k = 365 para notar la diferencia O(n*k) vs O(n))
+    const dias100k = Array.from({ length: 100000 }, () => Math.floor(Math.random() * 1000) + 100);
+    for (const k of [7, 365]) {
+        console.log(`\n--- 100.000 días (k = ${k}) ---`);
+        console.time(`mejorSemanaBruta (k=${k})`);
+        const rBruta = mejorSemanaBruta(dias100k, k);
+        console.timeEnd(`mejorSemanaBruta (k=${k})`);
+
+        console.time(`mejorSemana ventana (k=${k})`);
+        const rVentana = mejorSemana(dias100k, k);
+        console.timeEnd(`mejorSemana ventana (k=${k})`);
+
+        assert.deepStrictEqual(rBruta, rVentana);
+    }
+
+    console.log("");
+    for (const presupuesto of [100000, 140000, 40000]) {
+        const par = parMasCercano(catalogo, presupuesto);
+        if (par) {
+            const suma = par[0].precio + par[1].precio;
+            assert.ok(suma <= presupuesto);
+            console.log(
+                `Presupuesto $${presupuesto.toLocaleString("es-CO")}: ${par[0].producto} + ${par[1].producto} = $${suma.toLocaleString("es-CO")}`
+            );
+        } else {
+            console.log(`Presupuesto $${presupuesto.toLocaleString("es-CO")}: null (sin solución)`);
+        }
+    }
 }
